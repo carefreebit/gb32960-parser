@@ -126,9 +126,11 @@ py gb32960_parser.py --gen-samples samples          :: 生成样例报文
 
 Windows 免安装版在 GitHub Releases 页面下载：
 
-- `GB32960解析工具-v1.0.0-win64.zip`：图形界面版（解压后双击
-  `GB32960解析工具.exe`）；
-- `GB32960解析工具-CLI-v1.0.0-win64.zip`：命令行版（支持所有命令行参数）。
+- `GB32960-Parser-v1.0.0-win64.zip`：图形界面版（解压后双击
+  `GB32960-Parser.exe`）；
+- `GB32960-Parser-CLI-v1.0.0-win64.zip`：命令行版（支持所有命令行参数）；
+- `GB32960-Parser-v1.0.0-win64.exe` / `GB32960-Parser-CLI-v1.0.0-win64.exe`：
+  单文件免安装版（GitHub 资产文件名仅支持 ASCII，故使用英文命名）。
 
 如需自行打包：
 
