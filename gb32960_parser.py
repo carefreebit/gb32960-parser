@@ -32,6 +32,8 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
+VERSION = "1.0.1"
+
 
 # ---------------------------------------------------------------- 常量与枚举
 
@@ -1457,6 +1459,36 @@ def gen_samples(outdir: str) -> dict[str, bytes]:
 
 # ---------------------------------------------------------------- 命令行
 
+def _read_stdin() -> bytes:
+    """读取 stdin；窗口模式（无控制台）下 sys.stdin 为 None，返回空。"""
+    if sys.stdin is None:
+        return b""
+    try:
+        return sys.stdin.buffer.read()
+    except Exception:
+        return b""
+
+
+def _out_stream():
+    """返回输出流。窗口模式（无控制台）下 sys.stdout 为 None，改为写入文件。"""
+    if sys.stdout is not None:
+        return sys.stdout, None
+    path = os.path.join(os.getcwd(), "GB32960解析结果.txt")
+    return open(path, "w", encoding="utf-8"), path
+
+
+def _finish_out(out, out_path):
+    try:
+        out.flush()
+    except Exception:
+        pass
+    if out_path:
+        try:
+            out.close()
+        except Exception:
+            pass
+
+
 def cli_main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(
         prog="gb32960_parser",
@@ -1484,32 +1516,49 @@ def cli_main(argv: list[str]) -> int:
         with open(args.file, "rb") as f:
             raw = load_input(f.read(), args.file)
     else:
-        raw = load_input(sys.stdin.buffer.read(), "")
+        if sys.stdin is None:
+            raw = b""
+        else:
+            try:
+                if sys.stdin.isatty():
+                    # 无参数且为交互式控制台：显示帮助，避免阻塞等待输入
+                    ap.print_help()
+                    return 0
+            except Exception:
+                pass
+            raw = _read_stdin()
+        if not raw:
+            # 没有可解析的输入（如窗口模式下双击运行）：启动图形界面
+            return gui_main()
 
+    out, out_path = _out_stream()
     if not raw:
-        print("没有可解析的数据。", file=sys.stderr)
+        out.write("没有可解析的数据。\n")
+        _finish_out(out, out_path)
         return 1
 
     frames = scan_frames(raw, force_version=args.version)
     if not frames:
-        print("未找到符合 GB/T 32960 帧结构的报文。", file=sys.stderr)
+        out.write("未找到符合 GB/T 32960 帧结构的报文。\n")
+        _finish_out(out, out_path)
         return 1
     if args.format == "text":
-        sys.stdout.write(format_text(frames))
+        out.write(format_text(frames))
     elif args.format == "json":
-        sys.stdout.write(format_json(frames) + "\n")
+        out.write(format_json(frames) + "\n")
     elif args.format == "jsonl":
-        sys.stdout.write(format_jsonl(frames) + "\n")
+        out.write(format_jsonl(frames) + "\n")
     elif args.format == "csv":
-        sys.stdout.write(format_csv(frames))
+        out.write(format_csv(frames))
+    _finish_out(out, out_path)
     return 0
 
 
 # ---------------------------------------------------------------- 图形界面
 
-def gui_main() -> int:
+def gui_main(initial_file: str | None = None) -> int:
     root = tk.Tk()
-    root.title("GB/T 32960 报文解析工具 (2016 / 2025)")
+    root.title(f"GB/T 32960 报文解析工具 v{VERSION} (2016 / 2025)")
     root.geometry("980x760")
 
     top = ttk.Frame(root, padding=8)
@@ -1529,6 +1578,15 @@ def gui_main() -> int:
 
     out = scrolledtext.ScrolledText(root, height=24, font=("Consolas", 10))
     out.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+
+    if initial_file and os.path.isfile(initial_file):
+        try:
+            with open(initial_file, "rb") as f:
+                parsed = load_input(f.read(), initial_file)
+            inp.insert("1.0", parsed.hex(" ").upper())
+            out.insert("end", f"[已加载] {os.path.basename(initial_file)}，共 {len(parsed)} 字节\n")
+        except Exception as exc:
+            out.insert("end", f"[加载失败] {initial_file}: {exc}\n")
 
     def _gui_open():
         path = filedialog.askopenfilename(

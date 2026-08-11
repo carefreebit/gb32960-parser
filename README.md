@@ -126,11 +126,18 @@ py gb32960_parser.py --gen-samples samples          :: 生成样例报文
 
 Windows 免安装版在 GitHub Releases 页面下载：
 
-- `GB32960-Parser-v1.0.0-win64.zip`：图形界面版（解压后双击
+- `GB32960-Parser-v1.0.1-win64.zip`：图形界面版（解压后双击
   `GB32960-Parser.exe`）；
-- `GB32960-Parser-CLI-v1.0.0-win64.zip`：命令行版（支持所有命令行参数）；
-- `GB32960-Parser-v1.0.0-win64.exe` / `GB32960-Parser-CLI-v1.0.0-win64.exe`：
+- `GB32960-Parser-CLI-v1.0.1-win64.zip`：命令行版（支持所有命令行参数）；
+- `GB32960-Parser-v1.0.1-win64.exe` / `GB32960-Parser-CLI-v1.0.1-win64.exe`：
   单文件免安装版（GitHub 资产文件名仅支持 ASCII，故使用英文命名）。
+
+### 更新记录
+
+- v1.0.1（2026-08-11）：修复图形界面版 exe 双击运行时
+  `sys.stdin` 为 `None` 导致的报错；无参数双击自动打开图形界面，
+  命令行版无参数时显示帮助；GUI 支持拖拽文件打开。
+- v1.0.0：首个发布版本。
 
 如需自行打包：
 
