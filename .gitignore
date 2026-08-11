@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.spec
+build/
+dist/
+dist_final/
+release_assets/
+run_tmp/
+venv/
+*.log
